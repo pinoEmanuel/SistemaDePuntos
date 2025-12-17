@@ -9,5 +9,6 @@ class Cliente(Base):
     nombre = Column(String, nullable=False)
     email = Column(String, unique=True, nullable=False)
     activo = Column(Boolean, default=True)
+    saldoPuntos = Column(Integer, default=0, nullable=False)
 
     movimientos = relationship("Movimiento", back_populates="cliente")
