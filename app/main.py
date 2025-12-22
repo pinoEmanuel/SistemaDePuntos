@@ -5,6 +5,7 @@ from app.core.database import engine, Base, SessionLocal
 from app.routers import movimientos
 from app.models import cliente, movimiento, tipoMovimiento
 from app.models.tipoMovimiento import TipoMovimiento
+from app.routers import auth
 
 app = FastAPI(title="Sistema de puntos")
 
@@ -28,3 +29,4 @@ seed_tipos()
 
 app.include_router(clientes.router)
 app.include_router(movimientos.router)
+app.include_router(auth.router)

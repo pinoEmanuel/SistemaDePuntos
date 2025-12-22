@@ -2,6 +2,8 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.core.auth import requireAdmin, requireUser
+from app.models.usuario import Usuario
 from app.schemas.movimientos import MovimientoCreate, CanjePuntos
 from app.services.movimientosService import cargarPuntos, canjearPuntosService
 
@@ -11,7 +13,7 @@ router = APIRouter(
 )
 
 @router.post("/cargar", status_code=status.HTTP_201_CREATED)
-def cargarPuntosEndPoint(data: MovimientoCreate, db: Session = Depends(get_db)):
+def cargarPuntosEndPoint(data: MovimientoCreate, db: Session = Depends(get_db), _ = Depends(requireAdmin)):
     try:
         return cargarPuntos(db, data)
     except ValueError as e:
@@ -26,8 +28,14 @@ def cargarPuntosEndPoint(data: MovimientoCreate, db: Session = Depends(get_db)):
         )
     
 @router.post("/canjear", status_code=status.HTTP_201_CREATED)
-def canjearPuntos(data: CanjePuntos, db: Session = Depends(get_db)):
+def canjearPuntos(data: CanjePuntos, db: Session = Depends(get_db), user: Usuario = Depends(requireUser)):
 
+    
+    if user.rol != "admin" and user.clienteId != data.cliente_id:
+        raise HTTPException(
+            status_code=403,
+            detail="No autorizado"
+        )
     try:
         return canjearPuntosService(data, db)
     except ValueError as e:

@@ -1,8 +1,8 @@
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
-from models.usuario import Usuario
-from core.security import verifyPassword, crearAccesoToken
+from app.models.usuario import Usuario
+from app.core.security import verifyPassword, crearAccesoToken
 
 def loginService(data, db: Session):
     usuario = db.query(Usuario).filter(
@@ -16,7 +16,8 @@ def loginService(data, db: Session):
             detail="Credenciales invalidas"
         )
     
-    token = crearAccesoToken({"sub": str(usuario.id)})
+    token = crearAccesoToken({"sub": usuario.email,
+                              "rol": usuario.rol})
 
     return {
         "Acceso token": token,
